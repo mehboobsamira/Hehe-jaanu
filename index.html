@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Romantic Interactive Gift</title>
+<style>
+:root {
+  --soft-pink: #ffc0cb;
+  --light-pink: #ffe6f0;
+  --rose-pink: #ff85a2;
+  --text-color: #ff1493;
+}
+body {
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(180deg, var(--soft-pink) 0%, var(--light-pink) 100%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  color:var(--text-color);
+}
+.stage {
+  display:none;
+  position:relative;
+  padding:20px;
+  background: rgba(255,255,255,0.05);
+  border-radius:15px;
+  text-align:center;
+  z-index:5;
+}
+.heart, .falling-text, .popup-heart {
+  position:absolute;
+  font-size:1.6em;
+  pointer-events:none;
+  user-select:none;
+}
+@keyframes fall {
+  to {transform: translateY(120vh) rotate(360deg); opacity:0;}
+}
+.popup-heart {
+  animation: popfade 1s forwards;
+}
+@keyframes popfade {
+  0%{transform:translateY(0) scale(0.8);opacity:1;}
+  100%{transform:translateY(-60px) scale(1.2);opacity:0;}
+}
+#panda-stage{font-size:3.5em;color:var(--rose-pink);}
+#long-text-stage{max-width:80vw;white-space:pre-wrap;border-left:4px solid var(--rose-pink);opacity:0;transition:opacity 2s;}
+#scrolling-text{display:inline-block;white-space:nowrap;transform:translateX(100%);animation:scrollText linear forwards;}
+@keyframes scrollText{from{transform:translateX(100%);}to{transform:translateX(-120%);}}
+#password-box-stage input, #forgiveness-box-stage input {
+  padding:10px; border-radius:8px; border:2px solid rgba(255,85,150,0.2); background:rgba(255,255,255,0.05); color:var(--text-color);
+}
+#password-box-stage button, #forgiveness-box-stage button {
+  padding:10px 16px; border:none; border-radius:8px; cursor:pointer; background:linear-gradient(180deg,var(--rose-pink),#ff4f7a); color:white;
+}
+#gift-content{margin-top:16px;font-size:1.6em;color:var(--text-color);}
+.final-reveal{margin-top:18px;padding:16px;border-radius:12px;background:rgba(255,255,255,0.03);display:none;text-align:center;}
+#score-board{position:fixed;top:10px;right:10px;color:var(--rose-pink);font-size:1.2em;}
+footer{position:fixed;bottom:10px;left:10px;color:var(--rose-pink);font-weight:600;}
+</style>
+</head>
+<body>
+
+<div id="heart-rain-container"></div>
+
+<div id="panda-stage" class="stage">🐼 holding a ❤️ Rose 🌹</div>
+
+<div id="i-love-you-jaan-falling-container"></div>
+
+<div id="password-box-stage" class="stage">
+  <h2>Enter the Magic Word:</h2>
+  <input type="text" id="password-input" placeholder="" autocomplete="off">
+  <button onclick="checkPassword()">GO!</button>
+  <p id="password-message" style="min-height:1em;"></p>
+</div>
+
+<div id="long-text-stage" class="stage">
+  <div id="scrolling-text">
+It isn’t the weight of your memories,
+but a deep calm,
+that hides in the darkness of my soul
+and turns into light.
+
+Sometimes it feels like
+on the path of my life,
+there’s only one shadow walking with me…
+yours.
+
+You’re not close,
+yet you’re with me in every moment,
+as if between my heartbeats,
+your silence itself is living.
+
+Shall I tell you the truth?
+
+Your memory is that feeling
+that touches my soul
+and completes me
+even when I am broken, incomplete, or undone.
+  </div>
+</div>
+
+<div id="samira-falling-container"></div>
+
+<div id="forgiveness-box-stage" class="stage">
+  <h2>I'm sorry please forgive me,</h2>
+  <input type="text" id="forgiveness-input" autocomplete="off">
+  <button onclick="openGift()">Open Gift</button>
+  <div id="gift-content"></div>
+  <div id="final-reveal" class="final-reveal"></div>
+</div>
+
+<div id="score-board">Hearts Caught: 0 💖</div>
+
+<footer>made by my mehbbob</footer>
+
+<script>
+const HEART_DURATION=12000;
+const PANDA_APPEAR_DURATION=5000;
+const FALLING_TEXT_DURATION=12000;
+const GIFT_BOMB_DURATION=20000;
+
+let heartsCaught=0;
+
+const $=id=>document.getElementById(id);
+
+function startFallingAnimation(containerId,text,count,duration,color){
+  const container=$(containerId);
+  container.style.display='block';
+  for(let i=0;i<count;i++){
+    setTimeout(()=>{
+      const item=document.createElement('div');
+      item.className=(containerId==='heart-rain-container')?'heart':'falling-text';
+      item.textContent=text;
+      item.style.color=color||'#ff85a2';
+      item.style.left=Math.random()*85+'vw';
+      const animDur=(8+Math.random()*5)+'s';
+      item.style.animation=`fall ${animDur} linear`;
+      item.style.opacity=0.95;
+      container.appendChild(item);
+      setTimeout(()=>item.remove(),duration);
+    },i*300 + Math.random()*700);
+  }
+  setTimeout(()=>{container.innerHTML=''; container.style.display='none';},duration+1000);
+}
+
+/* Stage flow */
+function stage1_HeartFall(){startFallingAnimation('heart-rain-container','💖',50,HEART_DURATION,'#ffb6c1');setTimeout(stage2_PandaAppear,HEART_DURATION);}
+function stage2_PandaAppear(){const p=$('panda-stage');p.style.display='block';setTimeout(()=>{p.textContent='💗 I LOVE YOU JAAN 💗';setTimeout(()=>{p.style.display='none';stage3_FallingText();},PANDA_APPEAR_DURATION);},PANDA_APPEAR_DURATION/2);}
+function stage3_FallingText(){startFallingAnimation('i-love-you-jaan-falling-container','I LOVE YOU JAAN 💕',25,FALLING_TEXT_DURATION,'#ff85a2');setTimeout(stage4_PasswordBox,FALLING_TEXT_DURATION+400);}
+function stage4_PasswordBox(){$('password-box-stage').style.display='block';setTimeout(()=>$('password-input').focus(),300);}
+function checkPassword(){const i=$('password-input').value.trim().toLowerCase();const m=$('password-message');if(i==='i love you'){$('password-box-stage').style.display='none';stage5_ScrollingText();}else{m.textContent='Wrong code.';}}
+function stage5_ScrollingText(){$('long-text-stage').style.display='block';$('scrolling-text').style.animationDuration='30s';setTimeout(()=>$('long-text-stage').style.opacity=1,300);setTimeout(stage6_SamiraFalling,30000);}
+function stage6_SamiraFalling(){startFallingAnimation('samira-falling-container','cute sa I LOVE YOU JAAN SAMIRA 💋',20,FALLING_TEXT_DURATION,'#ffb6c1');setTimeout(stage7_ForgivenessBox,FALLING_TEXT_DURATION+200);}
+function stage7_ForgivenessBox(){$('forgiveness-box-stage').style.display='block';setTimeout(()=>$('forgiveness-input').focus(),200);}
+
+/* interactive popup hearts game */
+document.body.addEventListener('click',e=>{
+  if(Math.random()<0.4){
+    const p=document.createElement('div');
+    p.className='popup-heart';
+    p.textContent=['I LOVE YOU BABY 💕','You’re Mine 😘','Forever Yours 💖'][Math.floor(Math.random()*3)];
+    p.style.left=(e.clientX-10)+'px';
+    p.style.top=(e.clientY-10)+'px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1000);
+  }
+});
+
+/* Final gift animation + repeatable */
+function createParticle(x,y,dx,dy,scale,delay){
+  const p=document.createElement('div');p.className='heart';p.textContent='❤';p.style.left=x+'px';p.style.top=y+'px';p.style.transform='scale('+scale+')';document.body.appendChild(p);setTimeout(()=>{p.style.transition='transform 1200ms, opacity 900ms';p.style.transform=`translate(${dx}px,${dy}px) scale(${scale})`;p.style.opacity=0;},delay||20);setTimeout(()=>{try{p.remove();}catch(e){}},1700+(delay||0));
+}
+
+function openGift(){
+  const input=$('forgiveness-input').value.trim().toLowerCase();
+  const giftContent=$('gift-content');const finalReveal=$('final-reveal');
+  if(input==='samira'){
+    giftContent.innerHTML='';
+    for(let i=0;i<50;i++){
+      const angle=Math.random()*2*Math.PI;const speed=150+Math.random()*200;const dx=Math.cos(angle)*speed;const dy=Math.sin(angle)*speed-50;createParticle(window.innerWidth/2,window.innerHeight/2,dx,dy,0.8+Math.random()*0.6,Math.random()*200);
+    }
+    startFallingAnimation('gift-content','I LOVE YOU SAMIRA 💕',30,8000,'#ffb6c1');
+    setTimeout(()=>{
+      finalReveal.innerHTML=`<div style="font-size:3em; margin-bottom:6px;">💖</div>
+      <h3 style="margin:6px 0;">I Love You, Samira</h3>
+      <p style="margin:0 8px 8px 8px; line-height:1.4;">
+        Every heartbeat whispers your name,<br>
+        You are my calm in the storm,<br>
+        My sunshine, my soft pink heart.<br>
+        Life feels complete with you by my side.<br>
+        Forever & Always 💗💗💗
+      </p>`;
+      finalReveal.style.display='block';
+    },900);
+  } else { giftContent.textContent='Try again...';}
+}
+
+/* optional: catch the falling hearts game */
+document.body.addEventListener('mousemove',e=>{
+  document.querySelectorAll('.heart').forEach(h=>{
+    const rect=h.getBoundingClientRect();
+    if(e.clientX>rect.left && e.clientX<rect.right && e.clientY>rect.top && e.clientY<rect.bottom){
+      h.remove();
+      heartsCaught++;
+      $('score-board').textContent='Hearts Caught: '+heartsCaught+' 💖';
+    }
+  });
+});
+
+window.onload=stage1_HeartFall;
+</script>
+
+</body>
+</html>
